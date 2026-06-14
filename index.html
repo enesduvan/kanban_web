@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driftboard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Solo Build</p>
+        <h1>Driftboard</h1>
+        <p class="hero-text">
+          A focused Kanban board for shaping work, spotting blockers, and keeping momentum visible.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="primary-button" id="new-task-button" type="button">New Task</button>
+        <button class="secondary-button" id="seed-button" type="button">Reload Demo Data</button>
+      </div>
+    </header>
+
+    <section class="status-strip" aria-label="Board overview">
+      <article class="stat-card">
+        <span class="stat-label">Open Tasks</span>
+        <strong class="stat-value" id="open-count">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Due Soon</span>
+        <strong class="stat-value" id="due-soon-count">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Completed</span>
+        <strong class="stat-value" id="done-count">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Visible Now</span>
+        <strong class="stat-value" id="visible-count">0</strong>
+      </article>
+    </section>
+
+    <section class="toolbar" aria-label="Filters">
+      <label class="field search-field">
+        <span>Search</span>
+        <input id="search-input" type="search" placeholder="Search title, tag, or note">
+      </label>
+
+      <label class="field">
+        <span>Priority</span>
+        <select id="priority-filter">
+          <option value="all">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Owner</span>
+        <input id="owner-filter" type="text" placeholder="e.g. Enes">
+      </label>
+
+      <label class="toggle-field">
+        <input id="overdue-filter" type="checkbox">
+        <span>Only overdue</span>
+      </label>
+
+      <button class="secondary-button small-button" id="clear-filters-button" type="button">Clear Filters</button>
+    </section>
+
+    <section class="board-wrapper" aria-label="Kanban board">
+      <div class="board-column" data-column="todo">
+        <div class="column-top">
+          <div>
+            <p class="column-kicker">Queue</p>
+            <h2>To Do</h2>
+          </div>
+          <span class="column-count" id="count-todo">0</span>
+        </div>
+        <div class="column-dropzone" data-dropzone="todo"></div>
+      </div>
+
+      <div class="board-column" data-column="progress">
+        <div class="column-top">
+          <div>
+            <p class="column-kicker">Building</p>
+            <h2>In Progress</h2>
+          </div>
+          <span class="column-count" id="count-progress">0</span>
+        </div>
+        <div class="column-dropzone" data-dropzone="progress"></div>
+      </div>
+
+      <div class="board-column" data-column="review">
+        <div class="column-top">
+          <div>
+            <p class="column-kicker">Check</p>
+            <h2>Review</h2>
+          </div>
+          <span class="column-count" id="count-review">0</span>
+        </div>
+        <div class="column-dropzone" data-dropzone="review"></div>
+      </div>
+
+      <div class="board-column" data-column="done">
+        <div class="column-top">
+          <div>
+            <p class="column-kicker">Delivered</p>
+            <h2>Done</h2>
+          </div>
+          <span class="column-count" id="count-done">0</span>
+        </div>
+        <div class="column-dropzone" data-dropzone="done"></div>
+      </div>
+    </section>
+  </div>
+
+  <dialog class="task-dialog" id="task-dialog">
+    <form class="task-form" id="task-form" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Task Editor</p>
+          <h2 id="dialog-title">Create Task</h2>
+        </div>
+        <button class="icon-button" id="close-dialog-button" type="button" aria-label="Close dialog">×</button>
+      </div>
+
+      <input id="task-id" type="hidden">
+
+      <label class="field">
+        <span>Title</span>
+        <input id="task-title" type="text" maxlength="80" required placeholder="Ship analytics dashboard">
+      </label>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea id="task-description" rows="4" maxlength="300" placeholder="Describe the next concrete step."></textarea>
+      </label>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Status</span>
+          <select id="task-status">
+            <option value="todo">To Do</option>
+            <option value="progress">In Progress</option>
+            <option value="review">Review</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Priority</span>
+          <select id="task-priority">
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Owner</span>
+          <input id="task-owner" type="text" maxlength="40" placeholder="Enes">
+        </label>
+
+        <label class="field">
+          <span>Due Date</span>
+          <input id="task-due-date" type="date">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Tags</span>
+        <input id="task-tags" type="text" maxlength="80" placeholder="frontend, polish, urgent">
+      </label>
+
+      <div class="dialog-actions">
+        <button class="secondary-button" id="delete-task-button" type="button">Delete</button>
+        <div class="dialog-actions-right">
+          <button class="secondary-button" id="cancel-task-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save Task</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="task-card-template">
+    <article class="task-card" draggable="true">
+      <div class="task-head">
+        <span class="priority-badge"></span>
+        <button class="icon-button card-menu-button" type="button" aria-label="Edit task">⋯</button>
+      </div>
+      <h3 class="task-title"></h3>
+      <p class="task-description"></p>
+      <div class="task-meta">
+        <span class="task-owner"></span>
+        <span class="task-due-date"></span>
+      </div>
+      <div class="task-tags"></div>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
